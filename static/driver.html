@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkWise Driver App</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="driver-shell">
+    <header class="driver-header">
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;">ParkWise Driver</div>
+        <div id="driverSubtitle" style="font-size:0.75rem;color:#94a3b8;">Smart Parking &amp; A* Navigation</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="/" class="btn btn-outline btn-sm" style="color:#cbd5e1;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Portal</a>
+        <button id="btnLogout" class="btn btn-outline btn-sm hidden" style="color:#fff;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);" onclick="DriverApp.logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- AUTH SCREEN (Login / Register) -->
+    <main id="authSection" class="driver-main">
+      <div class="card" style="max-width:460px;margin:24px auto;">
+        <div style="display:flex;gap:8px;margin-bottom:16px;">
+          <button id="tabLoginBtn" class="btn btn-primary btn-sm" style="flex:1;" onclick="DriverApp.switchAuthTab('login')">Sign In</button>
+          <button id="tabRegBtn" class="btn btn-outline btn-sm" style="flex:1;" onclick="DriverApp.switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <form id="loginForm" onsubmit="DriverApp.handleLogin(event)">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required placeholder="saad.nafees@comsats.edu.pk" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to ParkWise</button>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted);">
+            Quick Demo Driver Sign-In (Simulated):
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('saad.nafees@comsats.edu.pk','Driver@123')">Saad (Sedan)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('eruj.kashif@comsats.edu.pk','Driver@123')">Eruj (EV)</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="registerForm" class="hidden" onsubmit="DriverApp.handleRegister(event)">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="regName" required placeholder="Your Name" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="regEmail" required placeholder="driver@comsats.edu.pk" />
+          </div>
+          <div class="field">
+            <label>Password (min 6 chars)</label>
+            <input type="password" id="regPassword" required minlength="6" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Vehicle Category</label>
+              <select id="regVehicle">
+                <option value="SEDAN">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="EV">Electric Vehicle (EV)</option>
+                <option value="MOTORCYCLE">Motorcycle</option>
+                <option value="ACCESSIBLE">Accessible</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>License Plate</label>
+              <input type="text" id="regPlate" placeholder="ICT-123" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Default Preference</label>
+            <select id="regPref">
+              <option value="BALANCED">Balanced</option>
+              <option value="NEAR_ENTRANCE">Near Entrance</option>
+              <option value="COVERED">Covered Slot</option>
+              <option value="EV_CHARGING">EV Charging</option>
+              <option value="NEAR_ELEVATOR">Near Elevator</option>
+              <option value="LOW_CONGESTION">Low Congestion Floor</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Driver Account</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- MAIN APP VIEWS -->
+    <main id="appSection" class="driver-main hidden">
+      <!-- 1. HOME VIEW -->
+      <section id="view-home" class="driver-view">
+        <div id="activeReservationBanner" class="card hidden" style="margin-bottom:14px;border-left:4px solid var(--slot-res-border);background:#fff7ed;"></div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">SELECTED FACILITY</div>
+              <h2 id="homeFacilityName" style="margin:2px 0;font-size:1.15rem;color:var(--navy-900);">—</h2>
+              <div id="homeFacilityAddr" style="font-size:0.82rem;color:var(--muted);">—</div>
+            </div>
+            <select id="facilitySelect" onchange="DriverApp.selectFacility(this.value)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-weight:600;"></select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card">
+            <div class="kpi-lbl">Available Now (Actual)</div>
+            <div id="kpiAvail" class="kpi-val" style="color:var(--slot-avail-fg);">—</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">Occupied / Reserved</div>
+            <div id="kpiBusy" class="kpi-val">—</div>
+          </div>
+          <div class="card">
+            <div class="kpi-lbl">Next Hour Forecast</div>
+            <div id="kpiPred" class="kpi-val" style="color:var(--blue-600);">—</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 class="card-title" style="margin:0;">Multi-Floor Live Availability &amp; Load Balance</h3>
+            <button class="btn btn-primary btn-sm" onclick="DriverApp.switchView('recommend')">Find Best Slot &rarr;</button>
+          </div>
+          <div id="homeFloorList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 class="card-title" style="margin:0;">Short-Term Availability Prediction (Simulated History)</h3>
+            <span class="badge badge-navy">O(1) Lookup</span>
+          </div>
+          <p style="margin:0 0 10px 0;font-size:0.8rem;color:var(--muted);">
+            Predicted figures use precomputed historical time-bucket means and EWMA. Reservations strictly verify live actual availability.
+          </p>
+          <div id="predictionCards" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- 2. RECOMMEND VIEW -->
+      <section id="view-recommend" class="driver-view hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <h3 class="card-title">Intelligent Top-K Slot Recommendation</h3>
+          <div class="grid-3">
+            <div class="field">
+              <label>Vehicle Category</label>
+              <select id="recVehicle">
+                <option value="SEDAN">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="EV">Electric Vehicle (EV)</option>
+                <option value="MOTORCYCLE">Motorcycle</option>
+                <option value="ACCESSIBLE">Accessible</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Parking Preference</label>
+              <select id="recPref">
+                <option value="BALANCED">Balanced</option>
+                <option value="NEAR_ENTRANCE">Near Entrance</option>
+                <option value="COVERED">Covered Slot</option>
+                <option value="EV_CHARGING">EV Charging</option>
+                <option value="NEAR_ELEVATOR">Near Elevator</option>
+                <option value="LOW_CONGESTION">Low Congestion Floor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Top-K Results (Bounded Min-Heap)</label>
+              <select id="recK">
+                <option value="3">Top 3</option>
+                <option value="5" selected>Top 5</option>
+                <option value="8">Top 8</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="DriverApp.runRecommendation()">Run Top-K Recommender</button>
+            <span id="recAlgoMeta" style="font-size:0.78rem;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div id="greedyFloorNote" class="card hidden" style="margin-bottom:14px;background:var(--blue-50);border-color:#bfdbfe;"></div>
+        <div id="recommendationResults" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- 3. INTERACTIVE MAP & NAVIGATION VIEW -->
+      <section id="view-map" class="driver-view hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+              <h3 class="card-title" style="margin:0;">Interactive Floor Map &amp; A* Route</h3>
+              <div style="font-size:0.8rem;color:var(--muted);">Click any green Available or blue Recommended slot to inspect, reserve, or navigate.</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="mapFloorSelect" onchange="DriverApp.changeMapFloor(this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);"></select>
+              <select id="mapSortAlgo" onchange="DriverApp.loadFloorMap()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);">
+                <option value="heap">Heap Sort</option>
+                <option value="merge">Merge Sort</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="legend" style="margin-bottom:10px;">
+            <span><span class="legend-dot" style="background:var(--slot-avail-border);"></span>Available</span>
+            <span><span class="legend-dot" style="background:var(--slot-occ-border);"></span>Occupied</span>
+            <span><span class="legend-dot" style="background:var(--slot-res-border);"></span>Reserved</span>
+            <span><span class="legend-dot" style="background:var(--slot-rec-border);"></span>Recommended</span>
+            <span><span class="legend-dot" style="background:#0f172a;"></span>A* Shortest Path</span>
+          </div>
+
+          <div class="floor-map-box">
+            <svg id="floorSvg" class="floor-svg" viewBox="0 0 800 420"></svg>
+          </div>
+        </div>
+
+        <div id="slotInspectorCard" class="card hidden" style="margin-bottom:14px;"></div>
+        <div id="navigationPanel" class="card hidden"></div>
+      </section>
+
+      <!-- 4. HISTORY VIEW -->
+      <section id="view-history" class="driver-view hidden">
+        <div class="card" style="margin-bottom:14px;">
+          <h3 class="card-title">My Reservations</h3>
+          <div id="myReservationsList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Parking Activity History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Slot</th><th>Facility / Floor</th><th>Action</th><th>Distance</th><th>Time</th></tr>
+              </thead>
+              <tbody id="myHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PROFILE VIEW -->
+      <section id="view-profile" class="driver-view hidden">
+        <div class="card" style="max-width:520px;">
+          <h3 class="card-title">Driver Profile &amp; Preferences</h3>
+          <form onsubmit="DriverApp.saveProfile(event)">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" id="profEmail" disabled style="background:#f1f5f9;" />
+            </div>
+            <div class="field">
+              <label>Full Name</label>
+              <input type="text" id="profName" required />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Vehicle Category</label>
+                <select id="profVehicle">
+                  <option value="SEDAN">Sedan</option>
+                  <option value="SUV">SUV</option>
+                  <option value="EV">Electric Vehicle (EV)</option>
+                  <option value="MOTORCYCLE">Motorcycle</option>
+                  <option value="ACCESSIBLE">Accessible</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>License Plate</label>
+                <input type="text" id="profPlate" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Preferred Recommendation Mode</label>
+              <select id="profPref">
+                <option value="BALANCED">Balanced</option>
+                <option value="NEAR_ENTRANCE">Near Entrance</option>
+                <option value="COVERED">Covered Slot</option>
+                <option value="EV_CHARGING">EV Charging</option>
+                <option value="NEAR_ELEVATOR">Near Elevator</option>
+                <option value="LOW_CONGESTION">Low Congestion Floor</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM MOBILE NAVIGATION -->
+    <nav id="driverNav" class="driver-nav hidden">
+      <button id="nav-home" class="active" onclick="DriverApp.switchView('home')"><span>🏠</span><span>Home</span></button>
+      <button id="nav-recommend" onclick="DriverApp.switchView('recommend')"><span>✨</span><span>Recommend</span></button>
+      <button id="nav-map" onclick="DriverApp.switchView('map')"><span>🗺️</span><span>Map &amp; Nav</span></button>
+      <button id="nav-history" onclick="DriverApp.switchView('history')"><span>🕒</span><span>History</span></button>
+      <button id="nav-profile" onclick="DriverApp.switchView('profile')"><span>👤</span><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <div id="toastBox"></div>
+  <script src="/static/js/driver.js"></script>
+</body>
+</html>

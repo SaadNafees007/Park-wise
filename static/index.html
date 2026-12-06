@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkWise — Smart Parking Slot Prediction &amp; Navigation System</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header style="background:var(--navy-900);color:#fff;padding:18px 24px;">
+    <div style="max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:1.3rem;font-weight:800;letter-spacing:-0.02em;">ParkWise</div>
+        <div style="font-size:0.82rem;color:#94a3b8;">Smart Parking Slot Prediction &amp; Navigation System — CSC301 DAA</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="/driver" class="btn btn-primary btn-sm">Driver Mobile App</a>
+        <a href="/admin" class="btn btn-outline btn-sm" style="color:#fff;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Admin Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width:1080px;margin:28px auto;padding:0 18px;display:flex;flex-direction:column;gap:22px;">
+    <section class="card" style="padding:26px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 100%);">
+      <div class="badge badge-navy" style="margin-bottom:10px;">COMSATS University Islamabad • CSC301 Design &amp; Analysis of Algorithms</div>
+      <h1 style="margin:0 0 8px 0;font-size:1.8rem;color:var(--navy-900);">Algorithm-Driven Multi-Floor Parking &amp; Shortest-Path Navigation</h1>
+      <p style="margin:0 0 18px 0;color:#475569;max-width:760px;">
+        ParkWise integrates a <strong>Bounded Min-Heap Top-K Recommender</strong> (<code>O(N log K)</code>),
+        <strong>A* &amp; Dijkstra Multi-Floor Pathfinding</strong> (<code>O((V+E) log V)</code>),
+        <strong>Greedy Floor Load Balancing</strong> (<code>O(F)</code>),
+        <strong>O(1) Historical + EWMA Availability Prediction</strong>, and explicit
+        <strong>Heap Sort, Merge Sort, Quick Sort, Hash Table, and Binary Search</strong> engines backed by an atomic SQLite database.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/driver" class="btn btn-primary">Launch Driver Mobile App &rarr;</a>
+        <a href="/admin" class="btn btn-navy">Open Administrator Dashboard &amp; Benchmark Lab &rarr;</a>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 class="card-title">Driver Mobile Application</h2>
+        <p style="color:var(--muted);font-size:0.9rem;">
+          Simulated mobile-first interface for drivers to browse facilities, inspect interactive color-coded floor maps, receive Top-K slot recommendations, reserve slots atomically, and follow A* turn-by-turn directions.
+        </p>
+        <div style="font-size:0.82rem;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+          <strong>Demo Drivers (Simulated):</strong><br/>
+          <code>saad.nafees@comsats.edu.pk</code> / <code>Driver@123</code><br/>
+          <code>eruj.kashif@comsats.edu.pk</code> / <code>Driver@123</code>
+        </div>
+        <a href="/driver" class="btn btn-primary btn-sm">Open /driver</a>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Administrator Web Dashboard</h2>
+        <p style="color:var(--muted);font-size:0.9rem;">
+          Desktop &amp; tablet portal to manage facilities, floors, slots, and reservations, monitor historical &amp; predicted occupancy, and execute live DAA benchmarks up to 50,000 records.
+        </p>
+        <div style="font-size:0.82rem;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+          <strong>Demo Administrator (Simulated):</strong><br/>
+          <code>admin@parkwise.edu.pk</code> / <code>Admin@123</code>
+        </div>
+        <a href="/admin" class="btn btn-navy btn-sm">Open /admin</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Live Simulated Facilities (Shared SQLite Backend)</h2>
+      <div id="liveFacilities" class="grid-2">Loading live availability...</div>
+    </section>
+
+    <footer style="text-align:center;color:var(--muted);font-size:0.82rem;padding:8px 0 24px;">
+      Team Members: <strong>Saad Nafees</strong> &amp; <strong>Eruj Kashif</strong> • CSC301 Design and Analysis of Algorithms • COMSATS University Islamabad
+    </footer>
+  </main>
+
+  <script>
+    fetch('/api/facilities')
+      .then(r => r.json())
+      .then(data => {
+        const box = document.getElementById('liveFacilities');
+        box.innerHTML = data.facilities.map(f => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${f.name}</strong>
+              <span class="badge badge-navy">${f.code}</span>
+            </div>
+            <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">${f.address}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-available">${f.available_slots} Available</span>
+              <span class="badge badge-occupied">${f.occupied_slots} Occupied</span>
+              <span class="badge badge-reserved">${f.reserved_slots} Reserved</span>
+              <span class="badge badge-maintenance">${f.total_floors} Floors</span>
+            </div>
+          </div>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('liveFacilities').textContent = 'Unable to load facilities.';
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkWise Administrator Dashboard &amp; DAA Benchmark Lab</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- ADMIN LOGIN -->
+  <div id="adminAuth" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
+    <div class="card" style="max-width:420px;width:100%;padding:26px;">
+      <div class="badge badge-navy" style="margin-bottom:8px;">ParkWise Operations</div>
+      <h1 style="margin:0 0 6px 0;font-size:1.35rem;color:var(--navy-900);">Administrator Sign In</h1>
+      <p style="margin:0 0 16px 0;font-size:0.84rem;color:var(--muted);">Manage facilities, slots, analytics, and run DAA algorithm benchmarks.</p>
+      <form onsubmit="AdminApp.handleLogin(event)">
+        <div class="field">
+          <label>Admin Email</label>
+          <input type="email" id="adminEmail" required placeholder="admin@parkwise.edu.pk" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="adminPass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-navy" style="width:100%;">Sign In to Admin Portal</button>
+      </form>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn btn-outline btn-sm" onclick="AdminApp.quickFill()">Fill Demo Admin</button>
+        <a href="/" style="font-size:0.82rem;">&larr; Back to Portal</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SHELL -->
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        ParkWise Admin
+        <div style="font-size:0.72rem;font-weight:500;color:#94a3b8;">CSC301 DAA Control</div>
+      </div>
+      <button class="admin-nav-btn active" data-sec="overview" onclick="AdminApp.switchSection('overview')">Dashboard Overview</button>
+      <button class="admin-nav-btn" data-sec="facilities" onclick="AdminApp.switchSection('facilities')">Facilities</button>
+      <button class="admin-nav-btn" data-sec="floors" onclick="AdminApp.switchSection('floors')">Floors &amp; Load Balance</button>
+      <button class="admin-nav-btn" data-sec="slots" onclick="AdminApp.switchSection('slots')">Slots &amp; Search Lab</button>
+      <button class="admin-nav-btn" data-sec="reservations" onclick="AdminApp.switchSection('reservations')">Reservations</button>
+      <button class="admin-nav-btn" data-sec="analytics" onclick="AdminApp.switchSection('analytics')">Occupancy &amp; Predictions</button>
+      <button class="admin-nav-btn" data-sec="benchmarks" onclick="AdminApp.switchSection('benchmarks')">Algorithm Benchmarks</button>
+      <button class="admin-nav-btn" data-sec="reports" onclick="AdminApp.switchSection('reports')">Reports</button>
+      <div style="margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
+        <a href="/driver" class="btn btn-outline btn-sm" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);">Open Driver App</a>
+        <button class="btn btn-danger btn-sm" onclick="AdminApp.logout()">Logout</button>
+      </div>
+    </aside>
+
+    <div class="admin-content">
+      <header class="admin-topbar">
+        <div>
+          <strong id="pageTitle" style="font-size:1.05rem;color:var(--navy-900);">Dashboard Overview</strong>
+          <span id="adminUserLabel" style="margin-left:10px;font-size:0.8rem;color:var(--muted);"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="adminFacSelect" onchange="AdminApp.changeFacility(this.value)" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);font-weight:600;"></select>
+          <button class="btn btn-outline btn-sm" onclick="AdminApp.refreshAll()">Refresh</button>
+        </div>
+      </header>
+
+      <div class="admin-body">
+        <!-- 1. OVERVIEW -->
+        <section id="sec-overview" class="admin-sec">
+          <div class="grid-4" id="adminKpis" style="margin-bottom:16px;"></div>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card">
+              <h3 class="card-title">Floor-Wise Utilization (%)</h3>
+              <div id="chartFloorUtil" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Historical Hourly Occupancy Pattern</h3>
+              <div id="chartHourlyTrend" class="chart-box"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">In-Memory Hash Index Status (O(1) Slot Lookup)</h3>
+            <div id="hashIndexCard" style="font-size:0.88rem;color:#334155;"></div>
+          </div>
+        </section>
+
+        <!-- 2. FACILITIES -->
+        <section id="sec-facilities" class="admin-sec hidden">
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">Registered Parking Facilities</h3>
+              <div id="adminFacilitiesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Add New Parking Facility</h3>
+              <form onsubmit="AdminApp.createFacility(event)">
+                <div class="field"><label>Facility Code</label><input id="newFacCode" required placeholder="CUI-WEST" /></div>
+                <div class="field"><label>Name</label><input id="newFacName" required placeholder="West Wing Parking Plaza" /></div>
+                <div class="field"><label>Address</label><input id="newFacAddr" required placeholder="COMSATS Campus, Islamabad" /></div>
+                <div class="field"><label>Description</label><input id="newFacDesc" placeholder="Simulated multi-floor facility" /></div>
+                <button class="btn btn-primary" type="submit">Create Facility</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. FLOORS & LOAD BALANCING -->
+        <section id="sec-floors" class="admin-sec hidden">
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card">
+              <h3 class="card-title">Floors &amp; Greedy Load Balance Ranking (O(F))</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Floor</th><th>Capacity</th><th>Util %</th><th>Greedy Score</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="adminFloorsBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Add Floor to Selected Facility</h3>
+              <form onsubmit="AdminApp.createFloor(event)">
+                <div class="field"><label>Floor Level (Number)</label><input id="newFloorLvl" type="number" min="1" max="20" value="4" required /></div>
+                <div class="field"><label>Floor Name</label><input id="newFloorName" required placeholder="Floor 4 — Upper Deck" /></div>
+                <div class="field"><label>Distance from Entrance (m)</label><input id="newFloorDist" type="number" step="0.5" value="95" required /></div>
+                <button class="btn btn-primary" type="submit">Add Floor &amp; Ramp Node</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SLOTS & LIVE SEARCH LAB -->
+        <section id="sec-slots" class="admin-sec hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 class="card-title">Live Slot Search Comparison (Hash Table vs Binary Search vs Linear Search)</h3>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <input id="slotSearchInput" placeholder="Enter Slot Code (e.g. CUI-F1-A03)" style="padding:8px 11px;border:1px solid var(--border);border-radius:8px;min-width:240px;" />
+              <button class="btn btn-primary btn-sm" onclick="AdminApp.runLiveSlotSearch()">Compare Search Algorithms</button>
+            </div>
+            <div id="liveSearchResult"></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card" style="grid-column:span 1;">
+              <h3 class="card-title">Add Parking Slot</h3>
+              <form onsubmit="AdminApp.createSlot(event)">
+                <div class="grid-2">
+                  <div class="field"><label>Floor</label><select id="newSlotFloor"></select></div>
+                  <div class="field"><label>Slot Code</label><input id="newSlotCode" required placeholder="CUI-F1-C01" /></div>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label>Slot Type</label>
+                    <select id="newSlotType">
+                      <option value="STANDARD">STANDARD</option>
+                      <option value="COVERED">COVERED</option>
+                      <option value="EV">EV</option>
+                      <option value="LARGE">LARGE</option>
+                      <option value="ACCESSIBLE">ACCESSIBLE</option>
+                      <option value="MOTORCYCLE">MOTORCYCLE</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Distance (m)</label><input id="newSlotDist" type="number" step="0.5" value="32" required /></div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.84rem;margin-bottom:12px;">
+                  <label><input type="checkbox" id="newSlotCov" /> Covered</label>
+                  <label><input type="checkbox" id="newSlotEv" /> EV Charger</label>
+                  <label><input type="checkbox" id="newSlotElev" /> Near Elevator</label>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Create Slot &amp; Graph Node</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Slot Sorting Controls</h3>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                <select id="adminSlotFloorFilter" onchange="AdminApp.loadAdminSlots()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;">
+                  <option value="">All Floors</option>
+                </select>
+                <select id="adminSlotSortBy" onchange="AdminApp.loadAdminSlots()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;">
+                  <option value="slot_code">Sort by Slot Code</option>
+                  <option value="distance">Sort by Distance</option>
+                </select>
+                <select id="adminSlotSortAlgo" onchange="AdminApp.loadAdminSlots()" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;">
+                  <option value="heap">Heap Sort (O(1) space)</option>
+                  <option value="merge">Merge Sort (Stable)</option>
+                </select>
+              </div>
+              <div id="slotSortMeta" style="font-size:0.82rem;color:var(--muted);"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Parking Slots Inventory</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Floor</th><th>Type</th><th>Distance</th><th>Status</th><th>Update Status</th></tr></thead>
+                <tbody id="adminSlotsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. RESERVATIONS -->
+        <section id="sec-reservations" class="admin-sec hidden">
+          <div class="card">
+            <h3 class="card-title">Reservations Management</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Reservation ID</th><th>Driver</th><th>Slot</th><th>Facility / Floor</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="adminReservationsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. OCCUPANCY & PREDICTIONS -->
+        <section id="sec-analytics" class="admin-sec hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <h3 class="card-title" style="margin:0;">6-Hour Availability Forecast (O(1) Precomputed Aggregates)</h3>
+              <span class="badge badge-navy">Predicted vs Actual Clearly Separated</span>
+            </div>
+            <div id="chartPrediction" class="chart-box" style="margin-bottom:14px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Horizon</th><th>Floor</th><th>Actual Free Now</th><th>Predicted Free</th><th>Pred. Occ %</th><th>Samples</th><th>Reliability</th></tr></thead>
+                <tbody id="adminPredictionBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. ALGORITHM BENCHMARKING & ANALYSIS -->
+        <section id="sec-benchmarks" class="admin-sec hidden">
+          <div class="card" style="margin-bottom:16px;">
+            <h3 class="card-title">Live DAA Algorithm Benchmarking Runner</h3>
+            <p style="margin:0 0 12px 0;font-size:0.84rem;color:var(--muted);">
+              Executes actual implemented algorithms in Python on identical generated datasets (no fabricated timings) and verifies sorted/search/optimal path correctness.
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <select id="benchDist" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;">
+                <option value="random">Distribution: Random</option>
+                <option value="sorted">Distribution: Already Sorted</option>
+                <option value="reverse_sorted">Distribution: Reverse Sorted</option>
+                <option value="duplicate_heavy">Distribution: Duplicate-Heavy</option>
+              </select>
+              <label style="font-size:0.86rem;"><input type="checkbox" id="bench50k" checked /> Include 50,000 records</label>
+              <button id="btnRunBench" class="btn btn-primary" onclick="AdminApp.runBenchmarks()">Run Full Benchmark Suite</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card">
+              <h3 class="card-title">Sorting Comparison (Heap vs Merge vs Quick Sort)</h3>
+              <div id="chartBenchSort" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Recommendation: Top-K Min-Heap vs Full Sort</h3>
+              <div id="chartBenchRec" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card">
+              <h3 class="card-title">Searching Comparison (Hash vs Binary vs Linear, µs/query)</h3>
+              <div id="chartBenchSearch" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <h3 class="card-title">Shortest-Path Verification: A* vs Dijkstra</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Scenario</th><th>A* Nodes</th><th>Dijkstra Nodes</th><th>A* (ms)</th><th>Dijkstra (ms)</th><th>Cost Match</th></tr></thead>
+                  <tbody id="benchPathBody"><tr><td colspan="6" style="color:var(--muted);">Run benchmark to measure</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <h3 class="card-title">Measured Benchmark Raw Results</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Category</th><th>Algorithm</th><th>Input Size</th><th>Time</th><th>Complexity</th><th>Aux Space</th><th>Verified</th></tr></thead>
+                <tbody id="benchRawBody"><tr><td colspan="7" style="color:var(--muted);">Click "Run Full Benchmark Suite" above.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">ParkWise DAA Algorithm Catalog &amp; Complexity Analysis</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Algorithm</th><th>Problem</th><th>Data Structure</th><th>Best</th><th>Average</th><th>Worst</th><th>Aux Space</th><th>Selection Rationale</th></tr></thead>
+                <tbody id="algoCatalogBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. REPORTS -->
+        <section id="sec-reports" class="admin-sec hidden">
+          <div class="card">
+            <h3 class="card-title">Facility &amp; Benchmark Reports</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+              Export live facility occupancy snapshots and measured benchmark data for CSC301 demonstration and documentation.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <button class="btn btn-primary btn-sm" onclick="AdminApp.exportJsonReport()">Download JSON Report</button>
+              <button class="btn btn-outline btn-sm" onclick="AdminApp.exportCsvOccupancy()">Download Floor Occupancy CSV</button>
+              <button class="btn btn-navy btn-sm" onclick="window.print()">Print Report</button>
+            </div>
+            <div id="reportPreview" style="font-size:0.85rem;background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:14px;"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>
