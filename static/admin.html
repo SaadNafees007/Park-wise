@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ParkWise Administrator Dashboard &amp; DAA Benchmark Lab</title>
+  <title>ParkWise Administrator Dashboard &amp; Benchmark Lab</title>
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="card" style="max-width:420px;width:100%;padding:26px;">
       <div class="badge badge-navy" style="margin-bottom:8px;">ParkWise Operations</div>
       <h1 style="margin:0 0 6px 0;font-size:1.35rem;color:var(--navy-900);">Administrator Sign In</h1>
-      <p style="margin:0 0 16px 0;font-size:0.84rem;color:var(--muted);">Manage facilities, slots, analytics, and run DAA algorithm benchmarks.</p>
+      <p style="margin:0 0 16px 0;font-size:0.84rem;color:var(--muted);">Manage facilities, slots, analytics, and run algorithm benchmarks.</p>
       <form onsubmit="AdminApp.handleLogin(event)">
         <div class="field">
           <label>Admin Email</label>
@@ -34,9 +34,23 @@
   <!-- ADMIN SHELL -->
   <div id="adminShell" class="admin-shell hidden">
     <aside class="admin-sidebar">
-      <div class="admin-brand">
-        ParkWise Admin
-        <div style="font-size:0.72rem;font-weight:500;color:#94a3b8;">CSC301 DAA Control</div>
+      <div class="admin-brand pw-brand">
+        <svg class="pw-logo" width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#pwGradA)"/>
+          <path d="M12 26V10H19.5C22.8137 10 25.5 12.6863 25.5 16C25.5 19.3137 22.8137 22 19.5 22H15.5V26H12Z" fill="white"/>
+          <circle cx="19.5" cy="16" r="2.6" fill="#2563EB"/>
+          <path d="M24 25.5L28 21.5M28 21.5H24.5M28 21.5V25" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="pwGradA" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1E3A8A"/>
+              <stop offset="1" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div>ParkWise Admin</div>
+          <div style="font-size:0.72rem;font-weight:500;color:#94a3b8;">Operations &amp; Analytics</div>
+        </div>
       </div>
       <button class="admin-nav-btn active" data-sec="overview" onclick="AdminApp.switchSection('overview')">Dashboard Overview</button>
       <button class="admin-nav-btn" data-sec="facilities" onclick="AdminApp.switchSection('facilities')">Facilities</button>
@@ -47,7 +61,7 @@
       <button class="admin-nav-btn" data-sec="benchmarks" onclick="AdminApp.switchSection('benchmarks')">Algorithm Benchmarks</button>
       <button class="admin-nav-btn" data-sec="reports" onclick="AdminApp.switchSection('reports')">Reports</button>
       <div style="margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px;">
-        <a href="/driver" class="btn btn-outline btn-sm" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);">Open Driver App</a>
+        <a href="/driver" class="btn btn-outline btn-sm" style="color:#cbd5e1;background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.16);">Open User App</a>
         <button class="btn btn-danger btn-sm" onclick="AdminApp.logout()">Logout</button>
       </div>
     </aside>
@@ -233,7 +247,7 @@
         <!-- 7. ALGORITHM BENCHMARKING & ANALYSIS -->
         <section id="sec-benchmarks" class="admin-sec hidden">
           <div class="card" style="margin-bottom:16px;">
-            <h3 class="card-title">Live DAA Algorithm Benchmarking Runner</h3>
+            <h3 class="card-title">Live Algorithm Benchmarking Runner</h3>
             <p style="margin:0 0 12px 0;font-size:0.84rem;color:var(--muted);">
               Executes actual implemented algorithms in Python on identical generated datasets (no fabricated timings) and verifies sorted/search/optimal path correctness.
             </p>
@@ -287,7 +301,7 @@
           </div>
 
           <div class="card">
-            <h3 class="card-title">ParkWise DAA Algorithm Catalog &amp; Complexity Analysis</h3>
+            <h3 class="card-title">ParkWise Algorithm Catalog &amp; Complexity Analysis</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>Algorithm</th><th>Problem</th><th>Data Structure</th><th>Best</th><th>Average</th><th>Worst</th><th>Aux Space</th><th>Selection Rationale</th></tr></thead>
@@ -302,7 +316,7 @@
           <div class="card">
             <h3 class="card-title">Facility &amp; Benchmark Reports</h3>
             <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
-              Export live facility occupancy snapshots and measured benchmark data for CSC301 demonstration and documentation.
+              Export live facility occupancy snapshots and measured benchmark data for operational review and documentation.
             </p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
               <button class="btn btn-primary btn-sm" onclick="AdminApp.exportJsonReport()">Download JSON Report</button>

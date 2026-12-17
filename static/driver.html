@@ -3,15 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ParkWise Driver App</title>
+  <title>ParkWise User App</title>
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
   <div class="driver-shell">
     <header class="driver-header">
-      <div>
-        <div style="font-weight:800;font-size:1.05rem;">ParkWise Driver</div>
-        <div id="driverSubtitle" style="font-size:0.75rem;color:#94a3b8;">Smart Parking &amp; A* Navigation</div>
+      <div class="pw-brand">
+        <svg class="pw-logo" width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#pwGradD)"/>
+          <path d="M12 26V10H19.5C22.8137 10 25.5 12.6863 25.5 16C25.5 19.3137 22.8137 22 19.5 22H15.5V26H12Z" fill="white"/>
+          <circle cx="19.5" cy="16" r="2.6" fill="#2563EB"/>
+          <path d="M24 25.5L28 21.5M28 21.5H24.5M28 21.5V25" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="pwGradD" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1E3A8A"/>
+              <stop offset="1" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div style="font-weight:800;font-size:1.05rem;">ParkWise</div>
+          <div id="driverSubtitle" style="font-size:0.75rem;color:#94a3b8;">User Portal • Smart Parking &amp; Navigation</div>
+        </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <a href="/" class="btn btn-outline btn-sm" style="color:#cbd5e1;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Portal</a>
@@ -39,10 +53,10 @@
           <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to ParkWise</button>
 
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted);">
-            Quick Demo Driver Sign-In (Simulated):
+            Quick Demo User Sign-In:
             <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('saad.nafees@comsats.edu.pk','Driver@123')">Saad (Sedan)</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('eruj.kashif@comsats.edu.pk','Driver@123')">Eruj (EV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('saad.nafees@comsats.edu.pk','Driver@123')">Saad (EV)</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="DriverApp.quickFill('eruj.kashif@comsats.edu.pk','Driver@123')">Eruj (Sedan)</button>
             </div>
           </div>
         </form>
@@ -87,7 +101,7 @@
               <option value="LOW_CONGESTION">Low Congestion Floor</option>
             </select>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Create Driver Account</button>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create User Account</button>
         </form>
       </div>
     </main>
@@ -245,7 +259,7 @@
       <!-- 5. PROFILE VIEW -->
       <section id="view-profile" class="driver-view hidden">
         <div class="card" style="max-width:520px;">
-          <h3 class="card-title">Driver Profile &amp; Preferences</h3>
+          <h3 class="card-title">User Profile &amp; Preferences</h3>
           <form onsubmit="DriverApp.saveProfile(event)">
             <div class="field">
               <label>Email</label>

@@ -3,101 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ParkWise — Smart Parking Slot Prediction &amp; Navigation System</title>
+  <title>ParkWise — Smart Parking &amp; Navigation Portal</title>
   <link rel="stylesheet" href="/static/css/styles.css" />
 </head>
 <body>
-  <header style="background:var(--navy-900);color:#fff;padding:18px 24px;">
-    <div style="max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-size:1.3rem;font-weight:800;letter-spacing:-0.02em;">ParkWise</div>
-        <div style="font-size:0.82rem;color:#94a3b8;">Smart Parking Slot Prediction &amp; Navigation System — CSC301 DAA</div>
-      </div>
+  <header style="background:var(--navy-900);color:#fff;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <a href="/" class="pw-brand" style="color:#fff;text-decoration:none;">
+        <svg class="pw-logo" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#pwGrad)"/>
+          <path d="M12 26V10H19.5C22.8137 10 25.5 12.6863 25.5 16C25.5 19.3137 22.8137 22 19.5 22H15.5V26H12Z" fill="white"/>
+          <circle cx="19.5" cy="16" r="2.6" fill="#2563EB"/>
+          <path d="M24 25.5L28 21.5M28 21.5H24.5M28 21.5V25" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="pwGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1E3A8A"/>
+              <stop offset="1" stop-color="#2563EB"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;line-height:1.15;">ParkWise</div>
+          <div style="font-size:0.76rem;color:#94a3b8;">Smart Parking &amp; Navigation System</div>
+        </div>
+      </a>
       <div style="display:flex;gap:10px;">
-        <a href="/driver" class="btn btn-primary btn-sm">Driver Mobile App</a>
-        <a href="/admin" class="btn btn-outline btn-sm" style="color:#fff;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Admin Dashboard</a>
+        <a href="/driver" class="btn btn-primary btn-sm">Log in as User</a>
+        <a href="/admin" class="btn btn-outline btn-sm" style="color:#fff;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);">Admin Portal</a>
       </div>
     </div>
   </header>
 
-  <main style="max-width:1080px;margin:28px auto;padding:0 18px;display:flex;flex-direction:column;gap:22px;">
-    <section class="card" style="padding:26px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 100%);">
-      <div class="badge badge-navy" style="margin-bottom:10px;">COMSATS University Islamabad • CSC301 Design &amp; Analysis of Algorithms</div>
-      <h1 style="margin:0 0 8px 0;font-size:1.8rem;color:var(--navy-900);">Algorithm-Driven Multi-Floor Parking &amp; Shortest-Path Navigation</h1>
-      <p style="margin:0 0 18px 0;color:#475569;max-width:760px;">
-        ParkWise integrates a <strong>Bounded Min-Heap Top-K Recommender</strong> (<code>O(N log K)</code>),
-        <strong>A* &amp; Dijkstra Multi-Floor Pathfinding</strong> (<code>O((V+E) log V)</code>),
-        <strong>Greedy Floor Load Balancing</strong> (<code>O(F)</code>),
-        <strong>O(1) Historical + EWMA Availability Prediction</strong>, and explicit
-        <strong>Heap Sort, Merge Sort, Quick Sort, Hash Table, and Binary Search</strong> engines backed by an atomic SQLite database.
+  <main style="max-width:1100px;margin:28px auto;padding:0 18px;display:flex;flex-direction:column;gap:22px;">
+    <section class="card" style="padding:30px;background:linear-gradient(135deg,#ffffff 0%,#eff6ff 100%);border-color:#dbeafe;">
+      <div class="badge badge-navy" style="margin-bottom:12px;">Intelligent Multi-Floor Parking Platform</div>
+      <h1 style="margin:0 0 10px 0;font-size:1.95rem;color:var(--navy-900);letter-spacing:-0.02em;">
+        Smart Slot Recommendation &amp; Shortest-Path Navigation
+      </h1>
+      <p style="margin:0 0 18px 0;color:#475569;max-width:760px;font-size:0.96rem;">
+        ParkWise optimizes multi-floor parking operations with real-time slot monitoring, Top-K intelligent slot recommendations,
+        greedy floor load balancing, short-term availability forecasting, and turn-by-turn A* indoor navigation.
       </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+        <span class="feature-pill">Top-K Min-Heap Recommender</span>
+        <span class="feature-pill">A* &amp; Dijkstra Navigation</span>
+        <span class="feature-pill">Greedy Floor Balancing</span>
+        <span class="feature-pill">O(1) Availability Forecast</span>
+      </div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;">
-        <a href="/driver" class="btn btn-primary">Launch Driver Mobile App &rarr;</a>
-        <a href="/admin" class="btn btn-navy">Open Administrator Dashboard &amp; Benchmark Lab &rarr;</a>
+        <a href="/driver" class="btn btn-primary">Log in as User &rarr;</a>
+        <a href="/admin" class="btn btn-navy">Open Administrator Portal &rarr;</a>
       </div>
     </section>
 
     <section class="grid-2">
-      <div class="card">
-        <h2 class="card-title">Driver Mobile Application</h2>
-        <p style="color:var(--muted);font-size:0.9rem;">
-          Simulated mobile-first interface for drivers to browse facilities, inspect interactive color-coded floor maps, receive Top-K slot recommendations, reserve slots atomically, and follow A* turn-by-turn directions.
-        </p>
-        <div style="font-size:0.82rem;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
-          <strong>Demo Drivers (Simulated):</strong><br/>
-          <code>saad.nafees@comsats.edu.pk</code> / <code>Driver@123</code><br/>
-          <code>eruj.kashif@comsats.edu.pk</code> / <code>Driver@123</code>
+      <div class="card portal-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 class="card-title" style="margin:0;">User Application</h2>
+            <span class="badge badge-recommended">Mobile &amp; Web</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">
+            Browse parking facilities, inspect interactive color-coded floor layouts, get personalized Top-K slot recommendations, reserve slots, and follow A* turn-by-turn directions.
+          </p>
         </div>
-        <a href="/driver" class="btn btn-primary btn-sm">Open /driver</a>
+        <div>
+          <div style="font-size:0.82rem;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+            <strong>Demo User Accounts:</strong><br/>
+            <code>saad.nafees@comsats.edu.pk</code> / <code>Driver@123</code><br/>
+            <code>eruj.kashif@comsats.edu.pk</code> / <code>Driver@123</code>
+          </div>
+          <a href="/driver" class="btn btn-primary btn-sm">Log in as User</a>
+        </div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">Administrator Web Dashboard</h2>
-        <p style="color:var(--muted);font-size:0.9rem;">
-          Desktop &amp; tablet portal to manage facilities, floors, slots, and reservations, monitor historical &amp; predicted occupancy, and execute live DAA benchmarks up to 50,000 records.
-        </p>
-        <div style="font-size:0.82rem;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
-          <strong>Demo Administrator (Simulated):</strong><br/>
-          <code>admin@parkwise.edu.pk</code> / <code>Admin@123</code>
+      <div class="card portal-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 class="card-title" style="margin:0;">Administrator Portal</h2>
+            <span class="badge badge-navy">Operations &amp; Analytics</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">
+            Manage facilities, floors, slots, and reservations, monitor occupancy analytics and forecasts, and run live algorithm performance benchmarks up to 50,000 records.
+          </p>
         </div>
-        <a href="/admin" class="btn btn-navy btn-sm">Open /admin</a>
+        <div>
+          <div style="font-size:0.82rem;background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;">
+            <strong>Demo Administrator:</strong><br/>
+            <code>admin@parkwise.edu.pk</code> / <code>Admin@123</code>
+          </div>
+          <a href="/admin" class="btn btn-navy btn-sm">Open Admin Portal</a>
+        </div>
       </div>
     </section>
 
     <section class="card">
-      <h2 class="card-title">Live Simulated Facilities (Shared SQLite Backend)</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h2 class="card-title" style="margin:0;">Live Facility Availability</h2>
+        <button class="btn btn-outline btn-sm" onclick="loadPortalFacilities()">Refresh Live Data</button>
+      </div>
       <div id="liveFacilities" class="grid-2">Loading live availability...</div>
     </section>
 
     <footer style="text-align:center;color:var(--muted);font-size:0.82rem;padding:8px 0 24px;">
-      Team Members: <strong>Saad Nafees</strong> &amp; <strong>Eruj Kashif</strong> • CSC301 Design and Analysis of Algorithms • COMSATS University Islamabad
+      <strong>ParkWise</strong> — Smart Parking Slot Prediction &amp; Navigation System
     </footer>
   </main>
 
   <script>
-    fetch('/api/facilities')
-      .then(r => r.json())
-      .then(data => {
-        const box = document.getElementById('liveFacilities');
-        box.innerHTML = data.facilities.map(f => `
-          <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong>${f.name}</strong>
-              <span class="badge badge-navy">${f.code}</span>
-            </div>
-            <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">${f.address}</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="badge badge-available">${f.available_slots} Available</span>
-              <span class="badge badge-occupied">${f.occupied_slots} Occupied</span>
-              <span class="badge badge-reserved">${f.reserved_slots} Reserved</span>
-              <span class="badge badge-maintenance">${f.total_floors} Floors</span>
-            </div>
-          </div>
-        `).join('');
-      })
-      .catch(() => {
-        document.getElementById('liveFacilities').textContent = 'Unable to load facilities.';
-      });
+    function loadPortalFacilities() {
+      fetch('/api/facilities')
+        .then(r => r.json())
+        .then(data => {
+          const box = document.getElementById('liveFacilities');
+          box.innerHTML = data.facilities.map(f => {
+            const total = f.total_slots || 1;
+            const occPct = Math.round(((f.occupied_slots + f.reserved_slots) / total) * 100);
+            const barColor = occPct >= 80 ? '#ef4444' : (occPct >= 55 ? '#f97316' : '#22c55e');
+            return `
+              <div class="portal-card" style="border:1px solid var(--border);border-radius:10px;padding:16px;background:#fff;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong>${f.name}</strong>
+                  <span class="badge badge-navy">${f.code}</span>
+                </div>
+                <div style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">${f.address}</div>
+                <div style="height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px;">
+                  <div style="width:${occPct}%;height:100%;background:${barColor};transition:width 0.3s ease;"></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span class="badge badge-available">${f.available_slots} Available</span>
+                    <span class="badge badge-occupied">${f.occupied_slots} Occupied</span>
+                    <span class="badge badge-reserved">${f.reserved_slots} Reserved</span>
+                  </div>
+                  <a href="/driver" style="font-size:0.8rem;font-weight:600;">Park Here &rarr;</a>
+                </div>
+              </div>
+            `;
+          }).join('');
+        })
+        .catch(() => {
+          document.getElementById('liveFacilities').textContent = 'Unable to load facilities.';
+        });
+    }
+    loadPortalFacilities();
   </script>
 </body>
 </html>
